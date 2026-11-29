@@ -1765,8 +1765,23 @@ function updateSocietyNameMode() {
   updateSocietyNameOandaHint();
 }
 
+// The name being submitted: for a primary name that's the Society Name (built from the
+// given name and byname(s) above). For an alternate, household or other name, the Society
+// Name is the submitter's primary name, so show the "name you are submitting" box instead,
+// or, until that's filled in, the name built from the given name and byname(s).
+function nameBeingSubmitted() {
+  if (getEffectiveNameType() === 'Primary') return societyNameInput.value.trim();
+  const typed = document.getElementById('nameSubmitted').value.trim();
+  if (typed || getEffectiveNameType() === 'Household') return typed;
+  const parts = [gn1Block.querySelector('.f-name').value.trim()];
+  if (addAnotherGivenName.checked) parts.push(gn2Block.querySelector('.f-name').value.trim());
+  parts.push(bynameBlocks[0].block.querySelector('.f-name').value.trim());
+  if (addAnotherByname.checked) parts.push(bynameBlocks[1].block.querySelector('.f-name').value.trim());
+  return parts.filter(Boolean).join(' ');
+}
+
 function updateSubmittedNameConfirm() {
-  const name = societyNameInput.value.trim();
+  const name = nameBeingSubmitted();
   const wrap = document.getElementById('submittedNameConfirmWrap');
   wrap.hidden = !name;
   document.getElementById('submittedNameText').textContent = name;
